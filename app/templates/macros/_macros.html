@@ -57,7 +57,7 @@
     {{ controles(seccion, item, ordenar=True) }}
     <h3>{{ titulo }}</h3>
     {% if subtitulo %}<h4>{{ subtitulo }}</h4>{% endif %}
-    {% if descripcion %}<p>{{ descripcion }}</p>{% endif %}
+    {% if descripcion %}<p>{{ descripcion|resaltar }}</p>{% endif %}
   </div>
 </article>
 {% endmacro %}

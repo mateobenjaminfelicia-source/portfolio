@@ -16,6 +16,10 @@
     <label class="field {{ 'field-wide' if campo.type == 'TextAreaField' }} {{ 'field-check' if campo.type == 'BooleanField' }}">
       <span>{{ campo.label.text }}</span>
       {{ campo(rows=5) if campo.type == 'TextAreaField' else campo() }}
+      {% if campo.type == 'TextAreaField' %}
+      {# Ayuda del resaltador: el filtro |resaltar (routes/public.py) convierte estas marcas en colores #}
+      <small class="ayuda-resaltador">Para resaltar: <code>[dorado]fe[/dorado]</code> <code>[naranja]dato[/naranja]</code> <code>[amarillo]logro[/amarillo]</code> <code>[verde]fortaleza[/verde]</code> <code>[celeste]meta[/celeste]</code> · nota al margen: <code>[nota]Col 3:23[/nota]</code> · párrafo nuevo: dejá una línea en blanco.</small>
+      {% endif %}
       {% for error in campo.errors %}<em class="field-error">{{ error }}</em>{% endfor %}
     </label>
   {% endfor %}

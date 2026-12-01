@@ -13,7 +13,7 @@
       <div class="project-body">
         <p class="fig">Fig. {{ loop.index }}{% if p.anio_inicio %}, {{ p.anio_inicio }}{% endif %}</p>
         <h3>{{ p.t.nombre }}</h3>
-        <p>{{ p.t.descripcion }}</p>
+        <p>{{ p.t.descripcion|resaltar }}</p>
         <div class="tags">{% for t in p.tecnologias %}<span>{{ t.nombre }}</span>{% endfor %}</div>
         <div class="project-links">
           {# Si hay demo (sitio online) se muestra "Ver sitio"; el repositorio va aparte como "Código" #}

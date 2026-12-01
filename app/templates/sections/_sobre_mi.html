@@ -19,10 +19,18 @@
     {% endif %}
     <div class="about-copy reveal">
       {{ controles('perfil', perfil, solo_editar=True) }}
-      {# El texto se separa en párrafos con una línea en blanco; el primero es el destacado #}
-      {% for parrafo in (perfil.sobre_mi or '').split('\n\n') if parrafo.strip() %}
-        <p {% if loop.first %}class="lead"{% endif %}>{{ parrafo }}</p>
+      {# El texto se separa en párrafos con una línea en blanco; el primero es el destacado.
+         replace('\r\n'): el textarea del panel guarda los Enter como \r\n (Windows); se normalizan a \n.
+         |resaltar convierte [color]...[/color] y [nota]...[/nota] en marcas de resaltador. #}
+      {% for parrafo in (perfil.sobre_mi or '').replace('\r\n', '\n').split('\n\n') if parrafo.strip() %}
+        <p {% if loop.first %}class="lead"{% endif %}>{{ parrafo|resaltar }}</p>
       {% endfor %}
+
+      {# LEYENDA: qué significa cada color (como la referencia de mi sistema de la Biblia) #}
+      <ul class="leyenda" aria-label="Qué significa cada color">
+        {% for color, significado in RESALTADOS.items() %}<li><mark class="resaltado {{ color }}">{{ significado }}</mark></li>{% endfor %}
+        <li><span class="nota-margen">nota al margen</span></li>
+      </ul>
 
       <dl class="datos">
         {% if perfil.ubicacion %}<div><dt><i class="fa-solid fa-location-dot"></i> Base</dt><dd>{{ perfil.ubicacion }}</dd></div>{% endif %}

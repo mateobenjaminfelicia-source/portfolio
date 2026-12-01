@@ -1,4 +1,6 @@
+import re
 from flask import Blueprint, render_template, redirect, url_for, flash, abort
+from markupsafe import Markup, escape
 from app.forms.contacto import ContactoForm
 from app.models import (Perfil, PerfilIdioma, Contacto, Formacion, Experiencia, Proyecto,
                         Capacitacion, Reconocimiento, ObjetivoAcademico, PerfilTecnologia,
@@ -17,6 +19,51 @@ ETIQUETAS = {
 @public_bp.app_template_filter("etiqueta")
 def etiqueta(codigo):
     return ETIQUETAS.get(codigo, codigo.replace("_", " ").capitalize())
+
+
+# --- RESALTADOR --------------------------------------------------------------------------
+# Mi código de colores (el mismo que uso para resaltar la Biblia), adaptado al portfolio.
+# En el panel se escribe, por ejemplo:  [amarillo]primer puesto[/amarillo]  o  [nota]Col 3:23[/nota]
+RESALTADOS = {
+    "dorado": "Fe",
+    "naranja": "Dato",
+    "amarillo": "Logro",
+    "verde": "Fortaleza",
+    "celeste": "Meta",
+}
+# [color]texto[/color]: el \1 obliga a que la etiqueta de cierre sea la misma que la de apertura.
+# El ? de .+? hace que corte en el PRIMER cierre (si no, se comería varias marcas juntas).
+_MARCA = re.compile(r"\[(dorado|naranja|amarillo|verde|celeste|nota)\](.+?)\[/\1\]", re.S)
+
+
+@public_bp.app_template_filter("resaltar")
+def resaltar(texto):
+    """Convierte las marcas en HTML sin abrir un agujero XSS.
+
+    1. Se escapa TODO el texto (un <script> escrito en el panel queda como texto inofensivo).
+    2. Recién después se cambian las marcas [color]...[/color] por etiquetas que armamos nosotros.
+    3. Markup() le avisa a Jinja que el resultado ya es seguro y no lo vuelva a escapar.
+    """
+    seguro = str(escape(texto or ""))
+
+    def a_html(m):
+        tipo, contenido = m.group(1), m.group(2)
+        if tipo == "nota":
+            return f'<span class="nota-margen">{contenido}</span>'
+        return f'<mark class="resaltado {tipo}" title="{RESALTADOS[tipo]}">{contenido}</mark>'
+
+    return Markup(_MARCA.sub(a_html, seguro))
+
+
+@public_bp.app_template_filter("sin_marcas")
+def sin_marcas(texto):
+    """Quita las marcas (para lugares donde no van colores, como el <title> o un alt)."""
+    return re.sub(r"\[nota\].+?\[/nota\]", "", re.sub(r"\[/?(dorado|naranja|amarillo|verde|celeste)\]", "", texto or ""), flags=re.S)
+
+
+@public_bp.app_context_processor
+def datos_resaltador():
+    return {"RESALTADOS": RESALTADOS}
 
 
 @public_bp.route("/")

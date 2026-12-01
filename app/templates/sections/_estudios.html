@@ -20,8 +20,8 @@
       {{ controles('reconocimientos', r, ordenar=True) }}
       <span class="ficha-anio">{{ r.anio or '' }}</span>
       <strong>{{ r.t.nombre }}</strong>
-      {% if r.t.resultado %}<p class="ficha-resultado">{{ r.t.resultado }}</p>{% endif %}
-      {% if r.t.descripcion %}<p>{{ r.t.descripcion }}</p>{% endif %}
+      {% if r.t.resultado %}<p class="ficha-resultado">{{ r.t.resultado|resaltar }}</p>{% endif %}
+      {% if r.t.descripcion %}<p>{{ r.t.descripcion|resaltar }}</p>{% endif %}
     </article>
     {% endfor %}
   </div>
