@@ -3,10 +3,10 @@
    Cada barra lleva un ícono en vez de un rótulo. Las horas son una estimación personal:
    cambialas acá (no están en la base porque no son datos del CV). #}
 {% set semana = [
-  ('lectura', 'Lectura', 8),
-  ('matematica', 'Matemática', 7),
+  ('lectura', 'Lectura', 10),
+  ('matematica', 'Matemática', 8),
   ('codigo', 'Programación', 9),
-  ('reflexion', 'Reflexión', 10),
+  ('reflexion', 'Reflexión', 7),
 ] %}
 {% set maximo = 10 %}
 {% set media = (semana|sum(attribute=2)) / semana|length %}
