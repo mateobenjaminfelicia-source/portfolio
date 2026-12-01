@@ -173,6 +173,33 @@ def alternar_visible(seccion, ident):
     return redirect(url_for("admin.panel") + f"#{seccion}")
 
 
+@admin_bp.route("/<seccion>/ordenar", methods=["POST"])
+def ordenar(seccion):
+    """Guarda el nuevo orden de las tarjetas de una sección.
+
+    El navegador (static/js/ordenar.js) manda un JSON como {"orden": ["3", "1", "2"]}: los ids
+    en el orden en que quedaron después de arrastrar o usar las flechitas. Acá se renumera la
+    columna `orden` (1, 2, 3...) que ya usan visibles() y todas() para ordenar.
+    """
+    modelo = SECCIONES.get(seccion) or abort(404)     # misma lista blanca que alternar_visible
+    pedido = [str(i) for i in (request.get_json(silent=True) or {}).get("orden", [])]
+    todos = modelo.todas()                             # todos, también los ocultos
+    por_id = {str(it.ident): it for it in todos}
+    # Validación: nada repetido y solo ids que existan en esa sección.
+    if not pedido or len(set(pedido)) != len(pedido) or any(i not in por_id for i in pedido):
+        abort(400)
+    # En el portfolio no se ven los ocultos, así que pueden no venir en la lista. Para no
+    # moverlos, solo se reacomodan los "casilleros" que ocupaban los que sí vinieron.
+    casilleros = [n for n, it in enumerate(todos) if str(it.ident) in pedido]
+    nuevo = list(todos)
+    for n, ident in zip(casilleros, pedido):
+        nuevo[n] = por_id[ident]
+    for posicion, item in enumerate(nuevo, start=1):
+        item.orden = posicion
+    db.session.commit()
+    return {"ok": True}                                # Flask convierte el dict en JSON
+
+
 @admin_bp.route("/mensajes/<int:ident>/leido", methods=["POST"])
 def marcar_leido(ident):
     m = db.get_or_404(MensajeContacto, ident)

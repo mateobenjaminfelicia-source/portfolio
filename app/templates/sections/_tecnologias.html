@@ -1,22 +1,25 @@
-{% from 'macros/_macros.html' import encabezado, controles, boton_agregar with context %}
-{# El nivel en la BD es un ENUM; acá se traduce a % para la barra. Ajustá las claves a tus valores. #}
-{% set porcentaje = {'basico': 35, 'básico': 35, 'intermedio': 65, 'avanzado': 90, 'experto': 100} %}
-<section id="tecnologias" class="section muted-section">
-  {{ encabezado('04 / Toolkit', 'Tecnologías', 'Herramientas que uso para convertir problemas en productos.') }}
-  <div class="tech-grid">
+{% from 'macros/_macros.html' import encabezado, controles, boton_agregar, ordenable with context %}
+{# GRÁFICO DE PIRULETAS (lollipop): todas las tecnologías comparten el mismo eje, así se comparan
+   de un vistazo. La posición del punto sale del nivel guardado en la BD (ENUM). #}
+{% set posicion = {'principiante': 12, 'basico': 37, 'básico': 37, 'intermedio': 63, 'avanzado': 88} %}
+<section id="tecnologias" class="section">
+  {{ encabezado('codigo', 'Tecnologías', 'Dónde estoy hoy con cada herramienta.') }}
+  <div class="piruletas reveal">
+    <div class="piruleta-escala" aria-hidden="true">
+      <span></span>
+      <div><i style="--x:12%">Principiante</i><i style="--x:37%">Básico</i><i style="--x:63%">Intermedio</i><i style="--x:88%">Avanzado</i></div>
+    </div>
+    <div class="piruleta-filas"{{ ordenable('tecnologias') }}>
     {% for t in tecnologias %}
-    <article class="tech-card reveal">
-      {{ controles('tecnologias', t) }}
-      <div class="tech-head">
-        <span><i class="{{ t.tecnologia.icono or 'fa-solid fa-code' }}"></i></span>
-        <b>{{ t.nivel|capitalize }}</b>
+      <div class="piruleta" data-id="{{ t.ident }}">
+        {{ controles('tecnologias', t, ordenar=True) }}
+        <span class="piruleta-nombre"><i class="{{ t.tecnologia.icono or 'fa-solid fa-code' }}"></i> {{ t.tecnologia.nombre }}</span>
+        <div class="piruleta-eje" title="{{ t.nivel|capitalize }}"><i style="--x: {{ posicion.get(t.nivel|lower, 50) }}%"></i></div>
       </div>
-      <h3>{{ t.tecnologia.nombre }}</h3>
-      <div class="skill-track"><i style="--level: {{ porcentaje.get(t.nivel|lower, 50) }}%"></i></div>
-    </article>
     {% else %}
       <p class="vacio">Todavía no hay tecnologías cargadas.</p>
     {% endfor %}
+    </div>
   </div>
   {{ boton_agregar('tecnologias', 'Agregar tecnología') }}
 </section>

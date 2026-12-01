@@ -6,12 +6,13 @@
   var btn = document.getElementById('theme-toggle');
   function pintarBoton() {
     if (!btn) return;
-    var oscuro = root.dataset.theme !== 'light';
-    btn.querySelector('i').className = oscuro ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-    btn.querySelector('span').textContent = oscuro ? 'Claro' : 'Oscuro';
+    var oscuro = root.dataset.theme === 'dark';
+    // Dos temas: "papel" (hoja cuadriculada, el claro) y "pizarrón" (el oscuro)
+    btn.querySelector('i').className = oscuro ? 'fa-regular fa-file-lines' : 'fa-solid fa-chalkboard';
+    btn.querySelector('span').textContent = oscuro ? 'Papel' : 'Pizarrón';
   }
   if (btn) btn.addEventListener('click', function () {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
     pintarBoton();
   });
@@ -25,7 +26,8 @@
   });
   if (menu) menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') menu.classList.remove('open'); });
 
-  /* ANIMACIÓN 1 y 2: al entrar al viewport, .reveal pasa a .visible (CSS hace el fade-in y llena las barras) */
+  /* ANIMACIÓN: al entrar al viewport, .reveal pasa a .visible (CSS hace el fade-in y, en Tecnologías,
+     los puntos del gráfico se deslizan hasta su nivel). Las barras del inicio crecen al cargar. */
   var items = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     var obs = new IntersectionObserver(function (entradas) {

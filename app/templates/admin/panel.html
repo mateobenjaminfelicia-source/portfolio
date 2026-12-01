@@ -17,9 +17,17 @@
       <h2><i class="{{ icono }}"></i> {{ texto }} <span class="count">{{ items|length }}</span></h2>
       <a class="admin-btn primary" href="{{ url_for('admin.nuevo', seccion=clave, desde='panel') }}"><i class="fa-solid fa-plus"></i> Nuevo</a>
     </header>
-    <ul class="admin-rows">
+    {# Las secciones con orden (con_visible) se pueden reordenar: arrastrando la manija o con las flechitas #}
+    <ul class="admin-rows"{% if con_visible %} data-ordenable="{{ clave }}" data-url="{{ url_for('admin.ordenar', seccion=clave) }}"{% endif %}>
       {% for it in items %}
-      <li class="{{ 'is-hidden' if con_visible and not it.visible }}">
+      <li class="{{ 'is-hidden' if con_visible and not it.visible }}" data-id="{{ it.ident }}">
+        {% if con_visible %}
+        <div class="row-orden">
+          <button type="button" class="icon-btn asa" data-asa title="Arrastrar para mover" aria-label="Arrastrar para mover"><i class="fa-solid fa-grip-vertical"></i></button>
+          <button type="button" class="icon-btn" data-mover="arriba" title="Mover arriba" aria-label="Mover arriba"><i class="fa-solid fa-arrow-up"></i></button>
+          <button type="button" class="icon-btn" data-mover="abajo" title="Mover abajo" aria-label="Mover abajo"><i class="fa-solid fa-arrow-down"></i></button>
+        </div>
+        {% endif %}
         <span class="row-label">{{ it.etiqueta() }}</span>
         {% if con_visible %}<span class="badge {{ 'on' if it.visible else 'off' }}">{{ 'Visible' if it.visible else 'Oculto' }}</span>{% endif %}
         <div class="row-actions">

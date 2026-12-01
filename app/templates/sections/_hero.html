@@ -1,32 +1,48 @@
-{% from 'macros/_macros.html' import asset %}
+{% from 'macros/_macros.html' import asset, icono %}
+{# HERO: a la izquierda quién soy; a la derecha, un gráfico de barras que lo dice sin palabras.
+   Cada barra lleva un ícono en vez de un rótulo. Las horas son una estimación personal:
+   cambialas acá (no están en la base porque no son datos del CV). #}
+{% set semana = [
+  ('lectura', 'Lectura', 7),
+  ('matematica', 'Matemática', 6),
+  ('codigo', 'Programación', 9),
+  ('reflexion', 'Reflexión', 4),
+] %}
+{% set maximo = 10 %}
+{% set media = (semana|sum(attribute=2)) / semana|length %}
 <section id="inicio" class="hero">
-  <div class="hero-glow"></div>
-  <div class="hero-copy reveal">
-    {% if perfil.disponible %}<span class="availability"><i></i> Disponible para nuevos desafíos</span>{% endif %}
-    <p class="hero-kicker">Hola, soy</p>
-    <h1>{{ perfil.nombre }}<br><span>{{ perfil.apellido }}.</span></h1>
-    <h2>{{ perfil.titulo }}</h2>
-    <p class="hero-text">{{ perfil.resumen }}</p>
+  <div class="hero-copy">
+    <h1>{{ perfil.nombre }}<br>{{ perfil.apellido }}</h1>
+    <p class="hero-titular">{{ perfil.titulo }}</p>
     <div class="hero-actions">
-      {% if perfil.cv_url %}<a class="button primary" href="{{ asset(perfil.cv_url) }}" download><i class="fa-solid fa-download"></i> Descargar CV <small>PDF</small></a>{% endif %}
-      <a class="button secondary" href="#contacto">Contactame <i class="fa-solid fa-arrow-down"></i></a>
+      {% if perfil.cv_url %}<a class="button primary" href="{{ asset(perfil.cv_url) }}" download><i class="fa-solid fa-download"></i> Descargar CV</a>{% endif %}
+      <a class="button secondary" href="#contacto">{{ icono('mate') }} Escribime</a>
     </div>
     <div class="socials">
-      <span>Encontrame en</span>
       {% if perfil.github_url %}<a href="{{ perfil.github_url }}" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>{% endif %}
       {% if perfil.linkedin_url %}<a href="{{ perfil.linkedin_url }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>{% endif %}
       {% if perfil.email %}<a href="mailto:{{ perfil.email }}" aria-label="Correo"><i class="fa-regular fa-envelope"></i></a>{% endif %}
     </div>
   </div>
-  <div class="portrait-wrap reveal">
-    <div class="portrait-orbit"><span class="orbit-label"><i class="fa-solid fa-code"></i> DEV</span></div>
-    {% if perfil.foto %}<img src="{{ asset(perfil.foto) }}" alt="Foto de {{ perfil.nombre }} {{ perfil.apellido }}" width="900" height="900" decoding="async">{% endif %}
-    {% if perfil.ubicacion %}
-    <div class="floating-card">
-      <span><i class="fa-solid fa-location-dot"></i></span>
-      <div><small>Actualmente en</small><strong>{{ perfil.ubicacion }}</strong></div>
+
+  {# GRÁFICO: la altura de cada barra es (horas / máximo) en %. La línea punteada es la media (x̄).
+     El mate no entra en la escala: su barra se corta con el símbolo de "eje interrumpido". #}
+  <figure class="grafico" aria-label="Gráfico: cómo reparto mi semana">
+    <div class="grafico-area" style="--media: {{ (media / maximo * 100)|round(1) }}%">
+      <span class="grafico-media"><i>x̄</i></span>
+      {% for nombre, texto, horas in semana %}
+      <div class="barra" style="--alto: {{ (horas / maximo * 100)|round(1) }}%; --i: {{ loop.index0 }}" title="{{ texto }}: {{ horas }} h">
+        <span class="barra-valor">{{ horas }}</span>
+      </div>
+      {% endfor %}
+      <div class="barra barra-mate" style="--alto: 100%; --i: {{ semana|length }}" title="Mate: fuera de escala">
+        <span class="barra-valor">∞</span>
+      </div>
     </div>
-    {% endif %}
-  </div>
-  <a class="scroll-hint" href="#sobre-mi"><span>Scroll</span><i></i></a>
+    <div class="grafico-eje">
+      {% for nombre, texto, horas in semana %}<span>{{ icono(nombre, texto) }}</span>{% endfor %}
+      <span class="eje-mate">{{ icono('mate', 'Mate') }}</span>
+    </div>
+    <figcaption>Horas por semana, más o menos. El mate no entra en la escala.</figcaption>
+  </figure>
 </section>

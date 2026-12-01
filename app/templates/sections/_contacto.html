@@ -1,6 +1,6 @@
-{% from 'macros/_macros.html' import encabezado %}
+{% from 'macros/_macros.html' import encabezado, icono %}
 <section id="contacto" class="section contact-section">
-  {{ encabezado('06 / Contacto', 'Hagamos algo juntos.', '¿Tenés una idea, una oportunidad o simplemente querés saludar? Escribime.') }}
+  {{ encabezado('mate', '¿Charlamos con unos mates?', 'Si tenés una idea, una propuesta o una pregunta, escribime.') }}
   <div class="contact-grid">
     <form class="contact-form reveal" method="post" action="{{ url_for('public.contacto') }}">
       {{ form_contacto.hidden_tag() }}
@@ -19,7 +19,7 @@
       <iframe title="Mapa de {{ perfil.ubicacion }}" src="https://www.google.com/maps?q={{ perfil.ubicacion|urlencode }}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       <div class="map-info">
         <span><i class="fa-solid fa-location-dot"></i></span>
-        <div><small>Mi base</small><strong>{{ perfil.ubicacion }}</strong>{% if perfil.disponible %}<p>Disponible para nuevos desafíos</p>{% endif %}</div>
+        <div><small>Mi base</small><strong>{{ perfil.ubicacion }}</strong></div>
       </div>
     </div>
     {% endif %}

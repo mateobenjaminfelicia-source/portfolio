@@ -1,27 +1,39 @@
-{% from 'macros/_macros.html' import encabezado, controles, boton_agregar with context %}
+{% from 'macros/_macros.html' import controles, boton_agregar, icono, asset with context %}
+{# SOBRE MÍ: el título es una ECUACIÓN hecha con íconos. Sin leer nada, dice de qué está hecho Mateo:
+   fe + lectura + matemática + reflexión + mate. #}
 <section id="sobre-mi" class="section">
-  {{ encabezado('01 / Sobre mí', 'Curiosidad que se convierte en código.') }}
+  <h2 class="ecuacion reveal" aria-label="Fe, lectura, matemática, reflexión y mate: eso es {{ perfil.nombre }}">
+    <span class="term term-fe">{{ icono('fe', 'Fe') }}</span><b>+</b>
+    <span class="term">{{ icono('lectura', 'Lectura') }}</span><b>+</b>
+    <span class="term">{{ icono('matematica', 'Matemática') }}</span><b>+</b>
+    <span class="term">{{ icono('reflexion', 'Reflexión') }}</span><b>+</b>
+    <span class="term term-mate">{{ icono('mate', 'Mate') }}</span><b>=</b>
+    <span class="ecuacion-nombre">{{ perfil.nombre }}</span>
+  </h2>
+
   <div class="about-grid">
+    {% if perfil.foto %}
+    <figure class="retrato reveal">
+      <img src="{{ asset(perfil.foto) }}" alt="Foto de {{ perfil.nombre }} {{ perfil.apellido }}" width="900" height="900" loading="lazy" decoding="async">
+    </figure>
+    {% endif %}
     <div class="about-copy reveal">
       {{ controles('perfil', perfil, solo_editar=True) }}
       {# El texto se separa en párrafos con una línea en blanco; el primero es el destacado #}
       {% for parrafo in (perfil.sobre_mi or '').split('\n\n') if parrafo.strip() %}
         <p {% if loop.first %}class="lead"{% endif %}>{{ parrafo }}</p>
       {% endfor %}
-      <div class="signature">{{ perfil.nombre }} {{ perfil.apellido|first }}.</div>
-    </div>
-    <div>
-      <div class="personal-grid">
-        {% if perfil.edad %}<article class="info-card reveal"><i class="fa-regular fa-calendar"></i><small>Edad</small><strong>{{ perfil.edad }} años</strong></article>{% endif %}
-        {% if perfil.ubicacion %}<article class="info-card reveal"><i class="fa-solid fa-location-dot"></i><small>Ubicación</small><strong>{{ perfil.ubicacion }}</strong></article>{% endif %}
-        {% for idioma in idiomas %}
-        <article class="info-card reveal">
-          {{ controles('idiomas', idioma) }}
-          <i class="fa-solid fa-language"></i><small>Idioma</small><strong>{{ idioma.idioma.nombre }} · {{ idioma.nivel }}</strong>
-        </article>
-        {% endfor %}
-        {% if perfil.intereses %}<article class="info-card reveal"><i class="fa-regular fa-heart"></i><small>Intereses</small><strong>{{ perfil.intereses }}</strong></article>{% endif %}
-      </div>
+
+      <dl class="datos">
+        {% if perfil.ubicacion %}<div><dt><i class="fa-solid fa-location-dot"></i> Base</dt><dd>{{ perfil.ubicacion }}</dd></div>{% endif %}
+        <div><dt><i class="fa-solid fa-language"></i> Idiomas</dt>
+          <dd class="idiomas">
+            {% for idioma in idiomas %}
+            <span class="idioma">{{ controles('idiomas', idioma) }}{{ idioma.idioma.nombre }} <small>{{ idioma.nivel }}</small></span>
+            {% endfor %}
+          </dd>
+        </div>
+      </dl>
       {{ boton_agregar('idiomas', 'Agregar idioma') }}
     </div>
   </div>

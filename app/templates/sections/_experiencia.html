@@ -1,11 +1,11 @@
-{% from 'macros/_macros.html' import encabezado, timeline_item, boton_agregar with context %}
+{% from 'macros/_macros.html' import encabezado, punto_recta, boton_agregar, ordenable with context %}
 <section id="experiencia" class="section">
-  {{ encabezado('03 / Recorrido', 'Experiencia', 'Aprender haciendo: proyectos que me acercaron al mundo profesional.') }}
-  <div class="timeline">
+  {{ encabezado('recta', 'Experiencia', 'Lo que aprendí haciendo.') }}
+  <div class="recta"{{ ordenable('experiencias') }}>
     {% for x in experiencias %}
       {# El puesto y la descripción viven en la traducción (x.t); la empresa, en la organización #}
-      {% set periodo = (x.anio_inicio|string if x.anio_inicio else '') ~ ' — ' ~ ('Actualidad' if x.actualmente or not x.anio_fin else x.anio_fin|string) %}
-      {{ timeline_item('experiencias', x, x.t.puesto if x.t, x.organizacion.nombre if x.organizacion, periodo, x.t.descripcion if x.t) }}
+      {{ punto_recta('experiencias', x, x.anio_inicio, 'hoy' if x.actualmente or not x.anio_fin else x.anio_fin,
+                     x.t.puesto if x.t, x.organizacion.nombre if x.organizacion, x.t.descripcion if x.t) }}
     {% else %}
       <p class="vacio">Todavía no hay experiencia cargada.</p>
     {% endfor %}

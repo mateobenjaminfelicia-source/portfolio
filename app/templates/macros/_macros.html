@@ -3,18 +3,36 @@
 {# Devuelve la URL de un archivo: si empieza con http se usa tal cual; si no, se busca en /static #}
 {% macro asset(ruta) -%}{% if ruta.startswith('http') or ruta.startswith('/') %}{{ ruta }}{% else %}{{ url_for('static', filename=ruta) }}{% endif %}{%- endmacro %}
 
-{% macro encabezado(etiqueta, titulo, descripcion='') %}
+{# Dibuja uno de los íconos propios de _iconos.html. `titulo` es el texto que lee un lector de
+   pantalla y el que aparece al pasar el mouse; sin título, el ícono es decorativo. #}
+{% macro icono(nombre, titulo='', clase='') -%}
+<svg class="ico {{ clase }}" {% if titulo %}role="img" aria-label="{{ titulo }}"{% else %}aria-hidden="true"{% endif %}>{% if titulo %}<title>{{ titulo }}</title>{% endif %}<use href="#i-{{ nombre }}"/></svg>
+{%- endmacro %}
+
+{# Encabezado de sección: un ícono que dice de qué trata + título + bajada opcional #}
+{% macro encabezado(nombre_icono, titulo, descripcion='') %}
 <div class="section-heading reveal">
-  <span class="eyebrow">{{ etiqueta }}</span>
+  {{ icono(nombre_icono, clase='heading-ico') }}
   <h2>{{ titulo }}</h2>
   {% if descripcion %}<p>{{ descripcion }}</p>{% endif %}
 </div>
 {% endmacro %}
 
-{# Botones agregar / editar / eliminar: SOLO se dibujan si hay sesión de admin.
-   Apuntan a las rutas genéricas del blueprint admin; `item.ident` es el id que usa la URL. #}
-{% macro controles(seccion, item, solo_editar=False) %}{% if es_admin %}
+{# Atributos para un contenedor cuyas tarjetas se pueden reordenar (solo en modo edición).
+   ordenar.js busca [data-ordenable] y manda el nuevo orden a la URL de data-url. #}
+{% macro ordenable(seccion) -%}
+{% if es_admin %} data-ordenable="{{ seccion }}" data-url="{{ url_for('admin.ordenar', seccion=seccion) }}"{% endif %}
+{%- endmacro %}
+
+{# Botones agregar / editar / eliminar (y, si la sección tiene orden, arrastrar y flechitas).
+   SOLO se dibujan si hay sesión de admin. `item.ident` es el id que usa la URL. #}
+{% macro controles(seccion, item, solo_editar=False, ordenar=False) %}{% if es_admin %}
 <div class="edit-controls">
+  {% if ordenar %}
+  <button type="button" class="asa" data-asa title="Arrastrar para mover" aria-label="Arrastrar para mover"><i class="fa-solid fa-grip-vertical"></i></button>
+  <button type="button" data-mover="arriba" title="Mover antes" aria-label="Mover antes"><i class="fa-solid fa-arrow-up"></i></button>
+  <button type="button" data-mover="abajo" title="Mover después" aria-label="Mover después"><i class="fa-solid fa-arrow-down"></i></button>
+  {% endif %}
   {% if not solo_editar %}<a href="{{ url_for('admin.nuevo', seccion=seccion) }}" title="Agregar" aria-label="Agregar"><i class="fa-solid fa-plus"></i></a>{% endif %}
   <a href="{{ url_for('admin.editar', seccion=seccion, ident=item.ident) }}" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen"></i></a>
   {% if not solo_editar %}
@@ -30,15 +48,15 @@
 <a class="add-button" href="{{ url_for('admin.nuevo', seccion=seccion) }}"><i class="fa-solid fa-plus"></i> {{ texto }}</a>
 {% endif %}{% endmacro %}
 
-{# Tarjeta de línea de tiempo (la usan Estudios y Experiencia) #}
-{% macro timeline_item(seccion, item, titulo, subtitulo, periodo, descripcion) %}
-<article class="timeline-item reveal">
-  <div class="timeline-dot"><i></i></div>
-  <div class="timeline-card">
-    {{ controles(seccion, item) }}
-    <span class="timeline-meta">{{ periodo }}</span>
+{# Un punto sobre la RECTA NUMÉRICA (la usan Estudios y Experiencia): el año va en el eje #}
+{% macro punto_recta(seccion, item, desde, hasta, titulo, subtitulo, descripcion) %}
+<article class="recta-item reveal" data-id="{{ item.ident }}">
+  <div class="recta-anio"><span>{{ desde or '' }}</span><small>{{ hasta }}</small></div>
+  <div class="recta-marca" aria-hidden="true"></div>
+  <div class="recta-card">
+    {{ controles(seccion, item, ordenar=True) }}
     <h3>{{ titulo }}</h3>
-    <h4>{{ subtitulo }}</h4>
+    {% if subtitulo %}<h4>{{ subtitulo }}</h4>{% endif %}
     {% if descripcion %}<p>{{ descripcion }}</p>{% endif %}
   </div>
 </article>
